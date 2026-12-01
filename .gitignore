@@ -68,3 +68,6 @@ obj/Package/
 # Claude Code
 .claude/
 docs/
+
+# Release artifacts
+dist/

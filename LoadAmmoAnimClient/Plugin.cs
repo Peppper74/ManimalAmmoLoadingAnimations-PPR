@@ -13,7 +13,6 @@ namespace Manimal.LoadAmmoAnim
     {
         public static ManualLogSource LogSource;
         public static bool Enabled = true;
-        public static bool GuardsEnabled = true;
         public static bool ProbeEnabled = false;
         public static bool GuardComplexLateUpdate = true;
 
@@ -24,10 +23,6 @@ namespace Manimal.LoadAmmoAnim
             var enabledEntry = Config.Bind("General", "Enabled", true,
                 "Master switch for the magazine loading animations.");
             Enabled = enabledEntry.Value;
-
-            var guardsEntry = Config.Bind("General", "PwaGuards", true,
-                "Null-guard ProcessEffectors/VisualPass during the controller swap. Turn off to test vanilla behaviour.");
-            GuardsEnabled = guardsEntry.Value;
 
             var probeEntry = Config.Bind("Debug", "ProbeComplexLateUpdate", false,
                 "Diagnostic: log player state before Player.ComplexLateUpdate once per player.");
@@ -61,11 +56,6 @@ namespace Manimal.LoadAmmoAnim
             Group("warm", () => new RaidStartWarmPatch().Enable());
             Group("loadmag", () => new LoadMagazineStartPatch().Enable());
             Group("usableinit", () => new UsableItemInitPatch().Enable());
-            // Guard patches are intentionally NOT enabled. Under IL2CPP a detour on
-            // ProceduralWeaponAnimation.ProcessEffectors or Player.VisualPass makes
-            // Player.ComplexLateUpdate throw an NRE every frame from raid start, so the
-            // 4.1-era null guards are worse than the problem they guarded against.
-            // The detours are only needed with a late controller swap, which no longer happens.
             Group("cla", () => ClaCompat.Enable());
             Group("lateguard", () => new ComplexLateUpdateGuardPatch().Enable());
             Group("probe", () => new ComplexLateUpdateProbePatch().Enable());

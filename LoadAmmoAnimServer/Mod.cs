@@ -9,7 +9,7 @@ using SPTarkov.Server.Core.Services.Modding.Custom;
 namespace LoadAmmoAnimMod;
 
 /// <summary>
-/// Registers the hidden animation-bundle item on the server. Replaces WTT-ServerCommonLib:
+/// Registers the hidden animation-bundle item on the server:
 /// SPT 5.0 has a native CustomItemService, so the item is created directly from the
 /// PortableRangeFinder template instead of going through JSONC files.
 /// </summary>
