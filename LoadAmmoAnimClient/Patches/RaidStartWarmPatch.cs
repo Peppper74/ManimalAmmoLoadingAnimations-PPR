@@ -22,7 +22,6 @@ namespace Manimal.LoadAmmoAnim.Patches
             if (!Plugin.Enabled) return;
             try
             {
-                MaterialFixer.CaptureReference();
                 BundleRetainer.Ensure();
                 Plugin.LogSource?.LogInfo($"[warm] bundle requested at raid start (loaded={BundleRetainer.IsLoaded()})");
             }
