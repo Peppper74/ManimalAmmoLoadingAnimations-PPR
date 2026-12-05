@@ -5,7 +5,7 @@
     stay in sync.
   -->
   <PropertyGroup>
-    <ModVersion>2.1.0</ModVersion>
+    <ModVersion>2.1.1</ModVersion>
     <ModSptVersion>~5.0.0</ModSptVersion>
     <ModGuid>com.manimal.loadammoanim</ModGuid>
 
