@@ -115,10 +115,12 @@ namespace Manimal.LoadAmmoAnim
 
             try
             {
-                // The bundle's clips carry animation events whose handler hash is unknown to
-                // this client build, so every fire logs "FATAL There is no handler for hash: 0".
-                // Events are callbacks only; the clip plays the same without them.
+                // The bundle's clips carry baked animation events. EFT dispatches them through its
+                // own AnimationControllerEventsTable, which has no handler for their hash and logs
+                // "FATAL There is no handler for hash: 0" on every fire. Unity's fireEvents flag does
+                // not touch that path, so the events are stripped from the clips instead.
                 try { anim.fireEvents = false; } catch { }
+                StripClipEvents(anim);
 
                 anim.Play(DrawState, HandsLayer, 0f);
                 anim.Update(0f);
@@ -128,6 +130,38 @@ namespace Manimal.LoadAmmoAnim
             catch (Exception e)
             {
                 Warn($"[driver] animator init: {e.GetType().Name}: {e.Message}");
+            }
+        }
+
+        private static void StripClipEvents(Animator animator)
+        {
+            try
+            {
+                var controller = animator.runtimeAnimatorController;
+                if (controller == null) return;
+
+                var clips = controller.animationClips;
+                if (clips == null) return;
+
+                var cleared = 0;
+                for (var i = 0; i < clips.Length; i++)
+                {
+                    var clip = clips[i];
+                    if (clip == null) continue;
+
+                    var events = clip.events;
+                    if (events == null || events.Length == 0) continue;
+
+                    clip.events = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<AnimationEvent>(0);
+                    cleared += events.Length;
+                }
+
+                if (cleared > 0)
+                    Info($"[driver] stripped {cleared} baked animation events from the bundle clips");
+            }
+            catch (Exception e)
+            {
+                Warn($"[driver] clip event strip failed: {e.GetType().Name}: {e.Message}");
             }
         }
 

@@ -51,6 +51,7 @@ namespace Manimal.LoadAmmoAnim
         {
             if (root == null) return;
 
+            var broken = 0;
             try
             {
                 var renderers = root.GetComponentsInChildren<MeshRenderer>(true);
@@ -70,12 +71,14 @@ namespace Manimal.LoadAmmoAnim
                         var material = materials[m];
                         if (material == null || !IsBroken(material)) continue;
 
-                        if (Logged.Add(objectName))
-                            Driver.Warn($"[material] broken shader on '{objectName}'");
-
+                        Logged.Add(objectName);
+                        broken++;
                         Queue.Enqueue(new Pending { Material = material, Name = objectName });
                     }
                 }
+
+                if (broken > 0)
+                    Driver.Info($"[material] {broken} bundle materials need shader repair");
 
                 if (Queue.Count > 0 && !_jobQueued)
                 {

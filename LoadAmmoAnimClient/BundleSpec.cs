@@ -83,7 +83,10 @@ namespace Manimal.LoadAmmoAnim
                 {
                     try
                     {
-                        var app = UnityEngine.Object.FindObjectOfType<EFT.TarkovApplication>();
+                        // Unity 6 removed Object.FindObjectOfType; FindFirstObjectByType is the
+                        // replacement (the old call threw MissingMethodException and silently
+                        // killed this fallback rung, leaving ItemFactory unresolved).
+                        var app = UnityEngine.Object.FindFirstObjectByType<EFT.TarkovApplication>();
                         _factory = FindField<ItemFactory>(app, 2);
                         if (_factory != null) _factorySource = "reflection:TarkovApplication";
                     }
